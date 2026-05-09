@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SISTec IoT – Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+    }
+    input:focus { outline: none; }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen px-4">
+
+  <div class="card rounded-2xl shadow-2xl p-8 w-full max-w-md">
+
+    <!-- Logo / Title -->
+    <div class="text-center mb-8">
+      <div class="text-4xl mb-2">📡</div>
+      <h1 class="text-2xl font-bold text-white">SISTec IoT Application</h1>
+      <p class="text-slate-400 text-sm mt-1">2026 – Login to your dashboard</p>
+    </div>
+
+    <!-- Error message -->
+    <div id="error-msg" class="hidden bg-red-500/20 border border-red-500 text-red-300 text-sm px-4 py-2 rounded-lg mb-4"></div>
+
+    <!-- Login Form -->
+    <div class="space-y-4">
+
+      <div>
+        <label class="block text-slate-300 text-sm mb-1">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="you@example.com"
+          class="w-full bg-slate-800 text-white border border-slate-600 rounded-lg px-4 py-3 focus:border-cyan-500 transition"
+        />
+      </div>
+
+      <div>
+        <label class="block text-slate-300 text-sm mb-1">Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="••••••••"
+          class="w-full bg-slate-800 text-white border border-slate-600 rounded-lg px-4 py-3 focus:border-cyan-500 transition"
+        />
+      </div>
+
+      <button
+        onclick="doLogin()"
+        class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold py-3 rounded-lg transition mt-2"
+      >
+        Login
+      </button>
+
+    </div>
+
+    <p class="text-center text-slate-400 text-sm mt-6">
+      Don't have an account?
+      <a href="register.html" class="text-cyan-400 hover:underline">Register here</a>
+    </p>
+
+  </div>
+
+  <script>
+    async function doLogin() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const errorDiv = document.getElementById('error-msg');
+      errorDiv.classList.add('hidden');
+
+      if (!email || !password) {
+        errorDiv.textContent = 'Please enter email and password.';
+        errorDiv.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          // Save username to localStorage for dashboard
+          localStorage.setItem('username', data.name);
+          window.location.href = 'dashboard.html';
+        } else {
+          errorDiv.textContent = data.message || 'Login failed.';
+          errorDiv.classList.remove('hidden');
+        }
+      } catch (err) {
+        errorDiv.textContent = 'Server error. Please try again.';
+        errorDiv.classList.remove('hidden');
+      }
+    }
+  </script>
+
+</body>
+</html>
